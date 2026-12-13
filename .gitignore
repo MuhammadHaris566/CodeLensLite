@@ -21,6 +21,8 @@ htmlcov/
 
 # Generated output
 output/*
+!output/reports/
+!output/reports/code_quality_report.html
 !output/.gitkeep
 
 # Logs
