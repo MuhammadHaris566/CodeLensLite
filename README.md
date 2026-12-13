@@ -1,36 +1,176 @@
+
 # CodeLens Lite
 ### GitHub Repository Analyzer & Refactoring Advisor
 
-CodeLens Lite is a Python-based command-line application designed to analyze GitHub repositories, identify common code smells, evaluate code quality, generate UML diagrams, and provide automated refactoring suggestions.
+CodeLens Lite is a Python-based command-line application that analyzes GitHub repositories, detects code smells, calculates software quality metrics, generates UML diagrams, and performs automated refactoring operations.
 
-## Objectives
+## Features
 
-- Analyze Python source code from GitHub repositories.
-- Detect common code smells and structural issues.
-- Measure code complexity and maintainability.
-- Generate UML diagrams to visualize software structure.
-- Support automated refactoring operations.
-- Generate understandable project analysis reports.
+### 1. GitHub Repository Management
+- Clone GitHub repositories.
+- Pull the latest repository changes.
+- List available Git branches.
+- Handle invalid URLs and Git errors.
 
-## Planned Features
+### 2. Python AST Analysis
+- Parse Python source files using Python AST.
+- Extract classes, methods, functions, attributes, and imports.
+- Identify inheritance and class associations.
+- Handle invalid Python syntax gracefully.
 
-1. GitHub repository cloning and management.
-2. Python source-code parsing.
-3. Code smell detection.
-4. Code complexity and maintainability metrics.
-5. UML diagram generation.
-6. Automated refactoring.
-7. Undo support for refactoring operations.
-8. Analysis report generation.
+### 3. UML Diagram Generation
+- Generate class diagrams using Mermaid.
+- Display classes, attributes, methods, inheritance, and associations.
+- Generate module dependency diagrams.
+
+### 4. Code Smell Detection
+Detects four common code smells:
+- Long Method
+- God Class
+- High Coupling
+- Duplicate Code
+
+Detection thresholds are configurable.
+
+### 5. Software Quality Metrics
+Calculates:
+- Lines of Code (LOC)
+- Number of classes
+- Number of methods
+- Cyclomatic complexity per method
+- Module coupling
+
+### 6. Automated Refactoring
+Supports:
+- Rename variables, functions, classes, and attributes.
+- Extract Method refactoring.
+- Undo previous refactoring operations.
+- Compare software metrics before and after refactoring.
+
+### 7. HTML Analysis Report
+Generates an HTML report containing:
+- Repository information
+- Software quality metrics
+- Detected code smells
+- Cyclomatic complexity
+- Module coupling
+- Generated diagram references
 
 ## Technology Stack
 
 - Python 3.10+
 - Python AST
 - GitPython
-- Radon
+- Git
+- Mermaid
+- HTML5
+- CSS3
 - Pytest
-- PlantUML
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/MuhammadHaris566/CodeLensLite.git
+cd CodeLensLite
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the environment
+
+Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 4. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Usage
+
+Run the analyzer using a GitHub repository URL:
+
+```bash
+python -m codelens.cli.commands https://github.com/owner/repository
+```
+
+### Available Commands
+
+Pull the latest repository changes:
+
+```bash
+python -m codelens.cli.commands https://github.com/owner/repository --pull
+```
+
+List repository branches:
+
+```bash
+python -m codelens.cli.commands https://github.com/owner/repository --list-branches
+```
+
+Display available command options:
+
+```bash
+python -m codelens.cli.commands --help
+```
+
+### Refactoring Operations
+
+Rename a symbol:
+
+```bash
+python -m codelens.cli.commands https://github.com/owner/repository --file path/to/file.py --rename old_name new_name
+```
+
+Extract a method:
+
+```bash
+python -m codelens.cli.commands https://github.com/owner/repository --file path/to/file.py --extract-method function_name 5 10 new_method
+```
+
+Undo the most recent CLI refactoring for a file:
+
+```bash
+python -m codelens.cli.commands https://github.com/owner/repository --file path/to/file.py --undo
+```
+
+Replace the example repository URL, file path, names, and line numbers with your own values.
+
+## Output
+
+Generated results are stored in the `output/` directory.
+
+Typical generated files include:
+
+```text
+output/
+├── repositories/
+├── diagrams/
+│   ├── class_diagram.mmd
+│   └── dependency_diagram.mmd
+└── reports/
+    └── code_quality_report.html
+```
+
+Open `output/reports/code_quality_report.html` in a browser to view the analysis report.
+
+## Running Tests
+
+Run the complete test suite:
+
+```bash
+python -m pytest -v
+```
 
 ## Project Structure
 
@@ -51,35 +191,16 @@ CodeLensLite/
 ├── logs/
 ├── main.py
 ├── requirements.txt
+├── pytest.ini
 ├── README.md
 └── .gitignore
 ```
 
-## Installation
+## Team
 
-Clone the repository and navigate into the project directory.
-
-Create and activate a virtual environment:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-Install dependencies:
-
-```powershell
-python -m pip install -r requirements.txt
-```
+- Muhammad Haris
+- Manahil
 
 ## Project Status
 
-**Development in progress.**
-
-Features will be implemented and tested incrementally.
-
-## Team
-
-- Muhammad Haris — Member A
-- Manahil — Member B
-- Person — Member C
+Core repository analysis, AST parsing, UML generation, code smell detection, software metrics, HTML reporting, and automated refactoring features have been implemented and tested.

@@ -237,3 +237,64 @@ def test_report_rejects_invalid_smell_data(tmp_path):
             report_data,
             tmp_path / "report.html"
         )
+
+def test_report_contains_cyclomatic_complexity(tmp_path):
+    """Verify that function complexity appears in the HTML report."""
+
+    report_data = {
+        "repository": {},
+        "metrics": {
+            "loc": 200,
+            "classes": 5,
+            "methods": 10,
+            "coupling": 3,
+            "cyclomatic_complexity": {
+                "main.py::calculate_total (line 10)": 4,
+                "main.py::validate_input (line 25)": 2
+            }
+        },
+        "smells": [],
+        "diagrams": []
+    }
+
+    output_path = tmp_path / "report.html"
+
+    HTMLReportGenerator.generate_report(
+        report_data,
+        output_path
+    )
+
+    content = output_path.read_text(encoding="utf-8")
+
+    assert "Cyclomatic Complexity Analysis" in content
+    assert "calculate_total" in content
+    assert "validate_input" in content
+    assert "Complexity Score" in content
+    assert "4" in content
+    assert "2" in content
+
+
+def test_report_handles_missing_complexity_data(tmp_path):
+    """Verify that missing complexity data is handled correctly."""
+
+    report_data = {
+        "repository": {},
+        "metrics": {
+            "loc": 100,
+            "classes": 2
+        },
+        "smells": [],
+        "diagrams": []
+    }
+
+    output_path = tmp_path / "report.html"
+
+    HTMLReportGenerator.generate_report(
+        report_data,
+        output_path
+    )
+
+    content = output_path.read_text(encoding="utf-8")
+
+    assert "Cyclomatic Complexity Analysis" in content
+    assert "No complexity data available." in content

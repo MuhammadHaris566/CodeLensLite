@@ -9,6 +9,35 @@ inheritance, associations, and imports from Python AST.
 import ast
 
 
+class ImportVisitor(ast.NodeVisitor):
+    """Visit AST nodes and collect Python import statements."""
+
+    def __init__(self):
+        self.imports = []
+
+    def visit_Import(self, node):
+        for alias in node.names:
+            self.imports.append({
+                "module": alias.name,
+                "name": None,
+                "alias": alias.asname,
+                "line": node.lineno
+            })
+
+        self.generic_visit(node)
+
+    def visit_ImportFrom(self, node):
+        for alias in node.names:
+            self.imports.append({
+                "module": node.module,
+                "name": alias.name,
+                "alias": alias.asname,
+                "level": node.level,
+                "line": node.lineno
+            })
+
+        self.generic_visit(node)
+
 class StructureExtractor:
     """Extracts structural information from an AST."""
 
@@ -113,7 +142,8 @@ class StructureExtractor:
 
                         class_data["methods"].append({
                             "name": class_node.name,
-                            "line": class_node.lineno
+                            "line": class_node.lineno,
+                            "end_line": class_node.end_lineno
                         })
 
                 structure["classes"].append(class_data)
@@ -133,32 +163,15 @@ class StructureExtractor:
 
                 structure["functions"].append({
                     "name": node.name,
-                    "line": node.lineno
+                    "line": node.lineno,
+                    "end_line": node.end_lineno
                 })
 
-        # Extract imports from the entire AST.
-        for node in ast.walk(syntax_tree):
+        # Extract imports using the Visitor pattern.
+        import_visitor = ImportVisitor()
+        import_visitor.visit(syntax_tree)
 
-            if isinstance(node, ast.Import):
-
-                for alias in node.names:
-                    structure["imports"].append({
-                        "module": alias.name,
-                        "name": None,
-                        "alias": alias.asname,
-                        "line": node.lineno
-                    })
-
-            elif isinstance(node, ast.ImportFrom):
-
-                for alias in node.names:
-                    structure["imports"].append({
-                        "module": node.module,
-                        "name": alias.name,
-                        "alias": alias.asname,
-                        "level": node.level,
-                        "line": node.lineno
-                    })
+        structure["imports"] = import_visitor.imports
 
         return structure
 

@@ -11,6 +11,9 @@ from codelens.git_ops.repository_info import RepositoryInfo
 from codelens.parser.project_parser import ProjectParser
 from codelens.uml.class_diagram import ClassDiagramGenerator
 from codelens.uml.dependency_diagram import DependencyDiagramGenerator
+from codelens.analyzer.smell_detector import SmellDetector
+from codelens.report.html_report import HTMLReportGenerator
+from codelens.analyzer.metrics_calculator import MetricsCalculator
 
 
 def main():
@@ -25,6 +28,14 @@ def main():
     # Parse the repository's Python source code.
     project_parser = ProjectParser()
     project_data = project_parser.parse_project(repository_path)
+
+    # Detect code smells in the repository.
+    smell_detector = SmellDetector()
+    detected_smells = smell_detector.analyze(project_data)
+
+    # Calculate code quality metrics.
+    metrics_calculator = MetricsCalculator()
+    metrics = metrics_calculator.calculate(project_data)
 
     # Calculate Python code statistics.
     total_classes = sum(
@@ -61,6 +72,44 @@ def main():
     dependency_generator = DependencyDiagramGenerator()
     dependency_path = "output/diagrams/dependency_diagram.mmd"
     dependency_generator.generate_diagram(project_data, dependency_path)
+
+    # Prepare data for the HTML quality report.
+    report_data = {
+        "repository": {
+            "name": info["name"],
+            "url": info["remote_url"],
+            "branch": info["branch"],
+        },
+        "metrics": {
+            "loc": metrics["loc"],
+            "classes": metrics["classes"],
+            "methods": metrics["methods"],
+            "coupling": metrics["coupling"],
+            "module_coupling": metrics["module_coupling"],
+            "cyclomatic_complexity": metrics["cyclomatic_complexity"],
+        },
+        "smells": detected_smells,
+        "diagrams": [
+            {
+                "name": "Class Diagram",
+                "path": diagram_path,
+            },
+            {
+                "name": "Dependency Diagram",
+                "path": dependency_path,
+            },
+        ],
+    }
+
+    # Generate the HTML quality report.
+    report_generator = HTMLReportGenerator()
+
+    report_path = "output/reports/code_quality_report.html"
+
+    report_generator.generate_report(
+        report_data,
+        report_path
+    )
 
     total_associations = sum(
         len(module.get("associations", []))
@@ -108,6 +157,49 @@ def main():
     print(f"Imports: {total_imports}")
     print(f"Class Associations: {total_associations}")
     print(f"Parsing Errors: {project_data['total_errors']}")
+    print("\nCode Quality Metrics")
+    print("-" * 50)
+
+    print(f"Lines of Code (LOC): {metrics['loc']}")
+    print(f"Total Classes: {metrics['classes']}")
+    print(f"Total Methods: {metrics['methods']}")
+    print(f"Total Internal Coupling: {metrics['coupling']}")
+    print("\nInternal Coupling (Per Module)")
+    print("-" * 50)
+
+    if metrics["module_coupling"]:
+        for module, coupling in metrics["module_coupling"].items():
+            print(f"{module}: {coupling}")
+    else:
+        print("No module dependencies found.")
+
+    print("\nCyclomatic Complexity (Per Method)")
+    print("-" * 50)
+
+    if metrics["cyclomatic_complexity"]:
+        for function, complexity in metrics["cyclomatic_complexity"].items():
+            print(f"{function}: {complexity}")
+    else:
+        print("No functions or methods found.")
+
+    print("\nCode Smell Analysis")
+    print("-" * 50)
+
+    print(f"Total Code Smells: {len(detected_smells)}")
+
+    if detected_smells:
+        for index, smell in enumerate(detected_smells, start=1):
+            print(f"\n{index}. {smell['name']}")
+            print(f"   Severity: {smell['severity']}")
+            print(f"   File: {smell['file']}")
+
+            if smell["line"] is not None:
+                print(f"   Line: {smell['line']}")
+
+            print(f"   Description: {smell['description']}")
+            print(f"   Recommendation: {smell['recommendation']}")
+    else:
+        print("No code smells detected.")
 
     if project_data["errors"]:
         print("\nFiles with Parsing Errors:")
@@ -122,6 +214,8 @@ def main():
     print(f"Diagram Location: {diagram_path}")
     print("Dependency diagram generated successfully!")
     print(f"Dependency Diagram: {dependency_path}")
+    print("HTML quality report generated successfully!")
+    print(f"Report Location: {report_path}")
 
     print("\nRepository analysis completed successfully!\n")
 

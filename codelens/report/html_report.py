@@ -51,6 +51,9 @@ class HTMLReportGenerator:
         metric_cards = ""
 
         for name, value in metrics.items():
+            if name in ("cyclomatic_complexity", "module_coupling"):
+                continue
+
             metric_name = escape(str(name).replace("_", " ").title())
             metric_value = escape(str(value))
 
@@ -59,6 +62,50 @@ class HTMLReportGenerator:
                     <span class="metric-value">{metric_value}</span>
                     <span class="metric-name">{metric_name}</span>
                 </div>
+            """
+
+        complexity_rows = ""
+
+        complexity_data = metrics.get("cyclomatic_complexity", {})
+
+        if isinstance(complexity_data, dict):
+            for function, complexity in complexity_data.items():
+                complexity_rows += f"""
+                    <tr>
+                        <td>{escape(str(function))}</td>
+                        <td>{escape(str(complexity))}</td>
+                    </tr>
+                """
+
+        if not complexity_rows:
+            complexity_rows = """
+                <tr>
+                    <td colspan="2" class="empty">
+                        No complexity data available.
+                </td>
+            </tr>
+        """
+
+        coupling_rows = ""
+
+        coupling_data = metrics.get("module_coupling", {})
+
+        if isinstance(coupling_data, dict):
+            for module, coupling in coupling_data.items():
+                coupling_rows += f"""
+                    <tr>
+                        <td>{escape(str(module))}</td>
+                        <td>{escape(str(coupling))}</td>
+                    </tr>
+                """
+
+        if not coupling_rows:
+            coupling_rows = """
+                <tr>
+                    <td colspan="2" class="empty">
+                        No module coupling data available.
+                    </td>
+                </tr>
             """
 
         smell_rows = ""
@@ -320,6 +367,42 @@ class HTMLReportGenerator:
                 {metric_cards}
             </div>
         </section>
+
+                <section class="section">
+            <h2>Cyclomatic Complexity Analysis</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Function / Method</th>
+                            <th>Complexity Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {complexity_rows}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+    <h2>Module Coupling Analysis</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Internal Dependencies</th>
+                </tr>
+            </thead>
+            <tbody>
+                {coupling_rows}
+            </tbody>
+        </table>
+    </div>
+</section>
 
         <section class="section">
             <h2>Detected Code Smells</h2>

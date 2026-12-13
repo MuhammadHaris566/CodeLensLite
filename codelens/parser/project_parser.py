@@ -74,8 +74,16 @@ class ProjectParser:
                     syntax_tree
                 )
 
+                relative_path = file_path.relative_to(root).with_suffix("")
+
+                module_name = ".".join(relative_path.parts)
+
+                # Treat a package's __init__.py as the package itself.
+                if module_name.endswith(".__init__"):
+                    module_name = module_name[:-len(".__init__")]
+
                 module_data = {
-                    "name": file_path.stem,
+                    "name": module_name,
                     "path": str(file_path.relative_to(root)),
                     "classes": structure["classes"],
                     "functions": structure["functions"],

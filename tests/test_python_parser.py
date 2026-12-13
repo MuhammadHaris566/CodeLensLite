@@ -480,3 +480,26 @@ class Car:
         "target": "Engine",
         "relationship": "uses"
     } in associations
+
+def test_parse_project_generates_fully_qualified_module_names(tmp_path):
+    """Ensure nested Python files receive fully qualified module names."""
+
+    package_dir = tmp_path / "sample_package" / "services"
+    package_dir.mkdir(parents=True)
+
+    python_file = package_dir / "user_service.py"
+    python_file.write_text(
+        "class UserService:\n"
+        "    pass\n",
+        encoding="utf-8"
+    )
+
+    parser = ProjectParser()
+    project_data = parser.parse_project(tmp_path)
+
+    module_names = [
+        module["name"]
+        for module in project_data["modules"]
+    ]
+
+    assert "sample_package.services.user_service" in module_names
