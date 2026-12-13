@@ -200,6 +200,7 @@ CodeLensLite/
 
 - Muhammad Haris
 - Manahil
+- Dur e Nayab
 
 ## Project Status
 
