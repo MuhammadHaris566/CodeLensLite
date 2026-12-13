@@ -204,3 +204,48 @@ CodeLensLite/
 ## Project Status
 
 Core repository analysis, AST parsing, UML generation, code smell detection, software metrics, HTML reporting, and automated refactoring features have been implemented and tested.
+
+
+## Screenshots
+
+### GitHub Actions CI
+![GitHub Actions CI success](screenshots/20-github-actions-ci-success.png)
+
+### UML Diagrams
+
+**Class diagram**
+
+![Cross-module class diagram](screenshots/32-cross-module-class-diagram.png)
+
+**Module dependency diagram**
+
+![Module dependency diagram](screenshots/35-module-dependency-diagram-integration.png)
+
+### Code Analysis
+
+**Code smell detection**
+
+![Real repository code smell analysis](screenshots/37-real-repository-smell-analysis.png)
+
+**Software quality metrics**
+
+![Real repository metrics](screenshots/42-real-repository-metrics-analysis.png)
+
+### HTML Report
+![Final code quality report](screenshots/45-final-code-quality-report.png)
+
+### Automated Refactoring
+
+**Rename refactoring**
+
+![CLI rename refactoring](screenshots/49-cli-rename-refactoring-success.png)
+
+**Undo refactoring**
+
+![CLI persistent undo](screenshots/50-cli-persistent-undo-success.png)
+
+### Test Suite
+![111 tests passed](screenshots/51-full-test-suite-111-passed.png)
+
+
+
