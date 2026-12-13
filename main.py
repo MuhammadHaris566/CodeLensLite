@@ -10,6 +10,7 @@ from codelens.cli.commands import run_cli
 from codelens.git_ops.repository_info import RepositoryInfo
 from codelens.parser.project_parser import ProjectParser
 from codelens.uml.class_diagram import ClassDiagramGenerator
+from codelens.uml.dependency_diagram import DependencyDiagramGenerator
 
 
 def main():
@@ -56,6 +57,10 @@ def main():
         project_data,
         diagram_path
     )
+
+    dependency_generator = DependencyDiagramGenerator()
+    dependency_path = "output/diagrams/dependency_diagram.mmd"
+    dependency_generator.generate_diagram(project_data, dependency_path)
 
     total_associations = sum(
         len(module.get("associations", []))
@@ -115,6 +120,8 @@ def main():
 
     print("Class diagram generated successfully!")
     print(f"Diagram Location: {diagram_path}")
+    print("Dependency diagram generated successfully!")
+    print(f"Dependency Diagram: {dependency_path}")
 
     print("\nRepository analysis completed successfully!\n")
 
