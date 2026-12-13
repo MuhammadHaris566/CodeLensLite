@@ -6,6 +6,16 @@
 
     <title>CodeLens Lite - Analysis Report</title>
 
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'strict'
+        });
+    </script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -109,21 +119,40 @@
         }
 
         .diagram-item {
-            padding: 13px;
+            padding: 20px;
             border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
         }
 
-        .diagram-item strong,
-        .diagram-item span {
+        .diagram-item h3 {
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .diagram-path {
             display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 15px;
             overflow-wrap: anywhere;
         }
 
-        .diagram-item span {
-            color: #64748b;
-            font-size: 13px;
+        .mermaid {
+            width: 100%;
+            overflow-x: auto;
+            padding: 20px;
+            margin-top: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .mermaid svg {
+            max-width: 100%;
+            height: auto;
         }
 
         .empty {
@@ -183,7 +212,7 @@
         <header class="header">
             <h1>CodeLens Lite</h1>
             <p>GitHub Repository Analysis & Refactoring Advisor</p>
-            <p>Generated: 13 December 2026, 12:11 PM</p>
+            <p>Generated: 13 December 2026, 08:07 PM</p>
         </header>
 
         <section class="section repository-info">
@@ -198,7 +227,7 @@
             <div class="metrics">
                 
                 <div class="metric-card">
-                    <span class="metric-value">2219</span>
+                    <span class="metric-value">2361</span>
                     <span class="metric-name">Loc</span>
                 </div>
             
@@ -220,7 +249,7 @@
             </div>
         </section>
 
-                <section class="section">
+        <section class="section">
             <h2>Cyclomatic Complexity Analysis</h2>
 
             <div class="table-wrapper">
@@ -234,13 +263,13 @@
                     <tbody>
                         
                     <tr>
-                        <td>codelens\cli\commands.py::create_parser (line 13)</td>
+                        <td>codelens\cli\commands.py::create_parser (line 16)</td>
                         <td>1</td>
                     </tr>
                 
                     <tr>
-                        <td>codelens\cli\commands.py::run_cli (line 41)</td>
-                        <td>5</td>
+                        <td>codelens\cli\commands.py::run_cli (line 69)</td>
+                        <td>18</td>
                     </tr>
                 
                     <tr>
@@ -294,18 +323,33 @@
                     </tr>
                 
                     <tr>
-                        <td>codelens\parser\structure_extractor.py::extract_structure (line 16)</td>
-                        <td>23</td>
+                        <td>codelens\parser\structure_extractor.py::__init__ (line 15)</td>
+                        <td>1</td>
                     </tr>
                 
                     <tr>
-                        <td>codelens\parser\structure_extractor.py::_extract_associations (line 168)</td>
+                        <td>codelens\parser\structure_extractor.py::visit_Import (line 18)</td>
+                        <td>2</td>
+                    </tr>
+                
+                    <tr>
+                        <td>codelens\parser\structure_extractor.py::visit_ImportFrom (line 29)</td>
+                        <td>2</td>
+                    </tr>
+                
+                    <tr>
+                        <td>codelens\parser\structure_extractor.py::extract_structure (line 45)</td>
+                        <td>18</td>
+                    </tr>
+                
+                    <tr>
+                        <td>codelens\parser\structure_extractor.py::_extract_associations (line 179)</td>
                         <td>10</td>
                     </tr>
                 
                     <tr>
                         <td>codelens\report\html_report.py::generate_report (line 19)</td>
-                        <td>20</td>
+                        <td>24</td>
                     </tr>
                 
                     <tr>
@@ -684,17 +728,22 @@
         </section>
 
         <section class="section">
-    <h2>Module Coupling Analysis</h2>
+            <h2>Module Coupling Analysis</h2>
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>Module</th>
-                    <th>Internal Dependencies</th>
-                </tr>
-            </thead>
-            <tbody>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Internal Dependencies</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                    <tr>
+                        <td>cli_refactor_demo</td>
+                        <td>0</td>
+                    </tr>
                 
                     <tr>
                         <td>codelens</td>
@@ -821,13 +870,14 @@
                         <td>1</td>
                     </tr>
                 
-            </tbody>
-        </table>
-    </div>
-</section>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <section class="section">
             <h2>Detected Code Smells</h2>
+
             <div class="table-wrapper">
                 <table>
                     <thead>
@@ -945,8 +995,8 @@
                     <td>Duplicate Code</td>
                     <td>Medium</td>
                     <td>codelens\report\html_report.py</td>
-                    <td>402</td>
-                    <td>A block of at least 5 consecutive code lines is duplicated. Original occurrence: codelens\report\html_report.py (line 384).</td>
+                    <td>190</td>
+                    <td>A block of at least 5 consecutive code lines is duplicated. Original occurrence: codelens\report\html_report.py (line 173).</td>
                     <td>Extract the repeated logic into a reusable function or method.</td>
                 </tr>
             
@@ -1013,13 +1063,106 @@
             <h2>Generated UML Diagrams</h2>
             
                 <div class="diagram-item">
-                    <strong>Class Diagram</strong>
-                    <span>output/diagrams/class_diagram.mmd</span>
+                    <h3>Class Diagram</h3>
+                    <span class="diagram-path">output/diagrams/class_diagram.mmd</span>
+
+                    <div class="mermaid">
+classDiagram
+
+    class RepositoryManager_0 {
+        +storage_dir
+        +__init__()
+        +validate_url()
+        +get_repository_name()
+        +clone_repository()
+        +list_branches()
+        +pull_repository()
+    }
+
+    class RepositoryInfo_1 {
+        +get_info()
+    }
+
+    class ProjectParser_2 {
+        +EXCLUDED_DIRECTORIES
+        +python_parser
+        +structure_extractor
+        +__init__()
+        +parse_project()
+    }
+
+    class PythonParser_3 {
+        +parse_file()
+    }
+
+    class StructureExtractor_4 {
+        +extract_structure()
+        +_extract_associations()
+    }
+
+    class HTMLReportGenerator_5 {
+        +generate_report()
+    }
+
+    class ClassDiagramGenerator_6 {
+        +_make_identifier()
+        +generate_diagram()
+    }
+
+    ProjectParser_2 --&gt; PythonParser_3 : uses
+
+    ProjectParser_2 --&gt; StructureExtractor_4 : uses
+                    </div>
                 </div>
             
                 <div class="diagram-item">
-                    <strong>Dependency Diagram</strong>
-                    <span>output/diagrams/dependency_diagram.mmd</span>
+                    <h3>Dependency Diagram</h3>
+                    <span class="diagram-path">output/diagrams/dependency_diagram.mmd</span>
+
+                    <div class="mermaid">
+flowchart TD
+    module_cli_refactor_demo[&quot;cli_refactor_demo&quot;]
+    module_codelens[&quot;codelens&quot;]
+    module_codelens_analyzer[&quot;codelens.analyzer&quot;]
+    module_codelens_cli[&quot;codelens.cli&quot;]
+    module_codelens_cli_commands[&quot;codelens.cli.commands&quot;]
+    module_codelens_config[&quot;codelens.config&quot;]
+    module_codelens_git_ops[&quot;codelens.git_ops&quot;]
+    module_codelens_git_ops_repo_manager[&quot;codelens.git_ops.repo_manager&quot;]
+    module_codelens_git_ops_repository_info[&quot;codelens.git_ops.repository_info&quot;]
+    module_codelens_parser[&quot;codelens.parser&quot;]
+    module_codelens_parser_project_parser[&quot;codelens.parser.project_parser&quot;]
+    module_codelens_parser_python_parser[&quot;codelens.parser.python_parser&quot;]
+    module_codelens_parser_structure_extractor[&quot;codelens.parser.structure_extractor&quot;]
+    module_codelens_refactor[&quot;codelens.refactor&quot;]
+    module_codelens_report[&quot;codelens.report&quot;]
+    module_codelens_report_html_report[&quot;codelens.report.html_report&quot;]
+    module_codelens_uml[&quot;codelens.uml&quot;]
+    module_codelens_uml_class_diagram[&quot;codelens.uml.class_diagram&quot;]
+    module_codelens_utils[&quot;codelens.utils&quot;]
+    module_main[&quot;main&quot;]
+    module_tests_test_class_diagram[&quot;tests.test_class_diagram&quot;]
+    module_tests_test_cli[&quot;tests.test_cli&quot;]
+    module_tests_test_html_report[&quot;tests.test_html_report&quot;]
+    module_tests_test_python_parser[&quot;tests.test_python_parser&quot;]
+    module_tests_test_repo_manager[&quot;tests.test_repo_manager&quot;]
+    module_tests_test_repository_info[&quot;tests.test_repository_info&quot;]
+    module_codelens_cli_commands --&gt; module_codelens_git_ops_repo_manager
+    module_codelens_parser_project_parser --&gt; module_codelens_parser_python_parser
+    module_codelens_parser_project_parser --&gt; module_codelens_parser_structure_extractor
+    module_main --&gt; module_codelens_cli_commands
+    module_main --&gt; module_codelens_git_ops_repository_info
+    module_main --&gt; module_codelens_parser_project_parser
+    module_main --&gt; module_codelens_uml_class_diagram
+    module_tests_test_class_diagram --&gt; module_codelens_uml_class_diagram
+    module_tests_test_cli --&gt; module_codelens_cli_commands
+    module_tests_test_html_report --&gt; module_codelens_report_html_report
+    module_tests_test_python_parser --&gt; module_codelens_parser_project_parser
+    module_tests_test_python_parser --&gt; module_codelens_parser_python_parser
+    module_tests_test_python_parser --&gt; module_codelens_parser_structure_extractor
+    module_tests_test_repo_manager --&gt; module_codelens_git_ops_repo_manager
+    module_tests_test_repository_info --&gt; module_codelens_git_ops_repository_info
+                    </div>
                 </div>
             
         </section>

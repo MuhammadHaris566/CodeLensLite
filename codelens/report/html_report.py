@@ -4,7 +4,7 @@ HTML Report Generator
 
 Generates a professional HTML report containing
 repository information, code metrics, detected
-code smells, and generated diagram references.
+code smells, and visually rendered UML diagrams.
 """
 
 from datetime import datetime
@@ -18,7 +18,7 @@ class HTMLReportGenerator:
     @staticmethod
     def generate_report(
         report_data,
-        output_path="output/reports/code_quality_report.html"
+        output_path="output/reports/code_quality_report.html",
     ):
         """Generate and save an HTML analysis report."""
 
@@ -48,6 +48,7 @@ class HTMLReportGenerator:
 
         generated_at = datetime.now().strftime("%d %B %Y, %I:%M %p")
 
+        # Generate metric cards.
         metric_cards = ""
 
         for name, value in metrics.items():
@@ -64,8 +65,8 @@ class HTMLReportGenerator:
                 </div>
             """
 
+        # Generate cyclomatic complexity rows.
         complexity_rows = ""
-
         complexity_data = metrics.get("cyclomatic_complexity", {})
 
         if isinstance(complexity_data, dict):
@@ -82,12 +83,12 @@ class HTMLReportGenerator:
                 <tr>
                     <td colspan="2" class="empty">
                         No complexity data available.
-                </td>
-            </tr>
-        """
+                    </td>
+                </tr>
+            """
 
+        # Generate module coupling rows.
         coupling_rows = ""
-
         coupling_data = metrics.get("module_coupling", {})
 
         if isinstance(coupling_data, dict):
@@ -108,6 +109,7 @@ class HTMLReportGenerator:
                 </tr>
             """
 
+        # Generate code smell rows.
         smell_rows = ""
 
         for smell in smells:
@@ -118,9 +120,11 @@ class HTMLReportGenerator:
             severity = escape(str(smell.get("severity", "Not specified")))
             file_path = escape(str(smell.get("file", "Not specified")))
             line = escape(str(smell.get("line", "Not specified")))
+
             description = escape(
                 str(smell.get("description", "No description provided."))
             )
+
             recommendation = escape(
                 str(smell.get("recommendation", "Not provided"))
             )
@@ -145,27 +149,77 @@ class HTMLReportGenerator:
                 </tr>
             """
 
+        # Load and embed Mermaid diagram sources.
         diagram_items = ""
 
         for diagram in diagrams:
             if not isinstance(diagram, dict):
                 raise TypeError("Each diagram must be a dictionary.")
 
-            diagram_name = escape(str(diagram.get("name", "Unnamed diagram")))
-            diagram_path = escape(str(diagram.get("path", "Not provided")))
+            diagram_name = escape(
+                str(diagram.get("name", "Unnamed diagram"))
+            )
+
+            raw_path = str(diagram.get("path", ""))
+            diagram_path = escape(raw_path)
+
+            source_path = Path(raw_path)
+
+            if not source_path.is_absolute():
+                source_path = Path.cwd() / source_path
+
+            # Handle missing diagram files.
+            if not source_path.exists() or not source_path.is_file():
+                diagram_items += f"""
+                    <div class="diagram-item">
+                        <h3>{diagram_name}</h3>
+                        <span class="diagram-path">{diagram_path}</span>
+                        <p class="empty">
+                            Diagram source file not found.
+                        </p>
+                    </div>
+                """
+                continue
+
+            diagram_source = source_path.read_text(
+                encoding="utf-8"
+            ).strip()
+
+            # Handle empty diagrams.
+            if diagram_source in ("classDiagram", "flowchart TD"):
+                diagram_items += f"""
+                    <div class="diagram-item">
+                        <h3>{diagram_name}</h3>
+                        <span class="diagram-path">{diagram_path}</span>
+                        <p class="empty">
+                            No diagram data available for this repository.
+                        </p>
+                    </div>
+                """
+                continue
+
+            # Escape Mermaid source before embedding it in HTML.
+            diagram_source = escape(diagram_source)
 
             diagram_items += f"""
                 <div class="diagram-item">
-                    <strong>{diagram_name}</strong>
-                    <span>{diagram_path}</span>
+                    <h3>{diagram_name}</h3>
+                    <span class="diagram-path">{diagram_path}</span>
+
+                    <div class="mermaid">
+{diagram_source}
+                    </div>
                 </div>
             """
 
         if not diagram_items:
             diagram_items = """
-                <p class="empty">No generated diagrams available.</p>
+                <p class="empty">
+                    No generated diagrams available.
+                </p>
             """
 
+        # Build HTML report.
         html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -173,6 +227,16 @@ class HTMLReportGenerator:
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>CodeLens Lite - Analysis Report</title>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+        mermaid.initialize({{
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'strict'
+        }});
+    </script>
 
     <style>
         * {{
@@ -277,21 +341,40 @@ class HTMLReportGenerator:
         }}
 
         .diagram-item {{
-            padding: 13px;
+            padding: 20px;
             border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
         }}
 
-        .diagram-item strong,
-        .diagram-item span {{
+        .diagram-item h3 {{
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }}
+
+        .diagram-path {{
             display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 15px;
             overflow-wrap: anywhere;
         }}
 
-        .diagram-item span {{
-            color: #64748b;
-            font-size: 13px;
+        .mermaid {{
+            width: 100%;
+            overflow-x: auto;
+            padding: 20px;
+            margin-top: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            text-align: center;
+        }}
+
+        .mermaid svg {{
+            max-width: 100%;
+            height: auto;
         }}
 
         .empty {{
@@ -368,7 +451,7 @@ class HTMLReportGenerator:
             </div>
         </section>
 
-                <section class="section">
+        <section class="section">
             <h2>Cyclomatic Complexity Analysis</h2>
 
             <div class="table-wrapper">
@@ -387,25 +470,26 @@ class HTMLReportGenerator:
         </section>
 
         <section class="section">
-    <h2>Module Coupling Analysis</h2>
+            <h2>Module Coupling Analysis</h2>
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>Module</th>
-                    <th>Internal Dependencies</th>
-                </tr>
-            </thead>
-            <tbody>
-                {coupling_rows}
-            </tbody>
-        </table>
-    </div>
-</section>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Internal Dependencies</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {coupling_rows}
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <section class="section">
             <h2>Detected Code Smells</h2>
+
             <div class="table-wrapper">
                 <table>
                     <thead>
